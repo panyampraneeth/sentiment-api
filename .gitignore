@@ -221,3 +221,8 @@ env/
 # --- OS Junk ---
 # Mac creates these hidden folder settings files. No one else needs them.
 .DS_Store
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
