@@ -1,0 +1,35 @@
+name: CI/CD Pipeline
+
+# Trigger: When do we run this?
+# We run it whenever someone pushes code to the 'main' branch.
+on:
+  push:
+    branches: [ "main" ]
+
+# Jobs: The actual work to do.
+jobs:
+  # JOB 1: INTEGRATION (The "Test" Phase)
+  # This job runs on GitHub's computers (Ubuntu), not yours.
+  build-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Check out the code (Download it from the repo)
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # 2. Install Docker (GitHub runners have it, but we set it up just in case)
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      # 3. Test the Build
+      # We don't actually run the app here, we just check if "docker build" succeeds.
+      # If your Dockerfile is broken, this step will fail and stop the pipeline.
+      - name: Build Docker Image
+        run: docker build -t sentiment-api:test .
+        
+      # 4. (Optional) Run Python Tests
+      # If we had unit tests (pytest), we would run them here.
+      # For now, we just print a success message.
+      - name: Run Tests
+        run: echo "No tests yet, but the build passed!"
