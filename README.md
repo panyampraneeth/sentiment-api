@@ -51,3 +51,24 @@ docker run -d -p 5000:5000 sentiment-api:v1
 ```bash
 cd infra
 terraform init
+
+## 🔄 Sprint 3: CI/CD Automation
+**Goal:** Automate the build and deployment process to eliminate manual intervention.
+
+### Key Achievements
+- **GitHub Actions:** Built a pipeline that triggers on every push to the `main` branch.
+- **Continuous Integration (CI):** Automated Docker build checks to ensure code integrity before deployment.
+- **Continuous Deployment (CD):** Automated the deployment process using SSH to the AWS EC2 instance.
+- **Secrets Management:** Secured sensitive credentials (SSH keys, Host IPs) using GitHub Secrets.
+
+### 🛠️ Pipeline Architecture
+1.  **Trigger:** Push to `main`.
+2.  **Job 1: Build:** Check out code -> Build Docker Image.
+3.  **Job 2: Deploy:** SSH into EC2 -> `git pull` -> Rebuild Image -> Restart Container.
+
+## 🏁 Project Summary
+This project demonstrates the full DevOps lifecycle:
+1.  **Development:** Python/Flask API.
+2.  **Containerization:** Docker & DockerHub.
+3.  **Infrastructure:** AWS EC2 & Terraform (IaC).
+4.  **Automation:** GitHub Actions (CI/CD).
