@@ -1,35 +1,50 @@
 name: CI/CD Pipeline
 
-# Trigger: When do we run this?
-# We run it whenever someone pushes code to the 'main' branch.
 on:
   push:
     branches: [ "main" ]
 
-# Jobs: The actual work to do.
 jobs:
-  # JOB 1: INTEGRATION (The "Test" Phase)
-  # This job runs on GitHub's computers (Ubuntu), not yours.
+  # JOB 1: TEST (Integration)
   build-test:
     runs-on: ubuntu-latest
-    
     steps:
-      # 1. Check out the code (Download it from the repo)
       - name: Checkout Code
         uses: actions/checkout@v3
 
-      # 2. Install Docker (GitHub runners have it, but we set it up just in case)
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
 
-      # 3. Test the Build
-      # We don't actually run the app here, we just check if "docker build" succeeds.
-      # If your Dockerfile is broken, this step will fail and stop the pipeline.
       - name: Build Docker Image
         run: docker build -t sentiment-api:test .
-        
-      # 4. (Optional) Run Python Tests
-      # If we had unit tests (pytest), we would run them here.
-      # For now, we just print a success message.
-      - name: Run Tests
-        run: echo "No tests yet, but the build passed!"
+
+  # JOB 2: DEPLOY (Continuous Deployment)
+  deploy:
+    needs: build-test # Only run if tests pass
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Deploy to AWS EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            echo "Log in successful. Starting deployment..."
+            
+            # 1. Stop the running container (ignore error if not running)
+            docker stop prod-api || true
+            docker rm prod-api || true
+            
+            # 2. Pull the latest code
+            cd sentiment-api
+            git pull origin main
+            
+            # 3. Build the new image
+            docker build -t sentiment-api:prod .
+            
+            # 4. Run the new container (Mapping Port 5000 -> 5001)
+            docker run -d -p 5000:5001 --restart always --name prod-api sentiment-api:prod
+            
+            echo "Deployment complete!"
